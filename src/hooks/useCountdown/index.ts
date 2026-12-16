@@ -8,21 +8,22 @@ export interface CountdownValues {
   isPast: boolean;
 }
 
-function getKolkataNowMs(): number {
-  const now = new Date();
-  const formatted = new Intl.DateTimeFormat('en-US', {
-    timeZone: 'Asia/Kolkata',
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-    hour: '2-digit',
-    minute: '2-digit',
-    second: '2-digit',
-    hour12: false,
-  }).formatToParts(now);
+// Reuse a single formatter instance instead of constructing Intl.DateTimeFormat every second
+const KOLKATA_FORMATTER = new Intl.DateTimeFormat('en-US', {
+  timeZone: 'Asia/Kolkata',
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+  hour: '2-digit',
+  minute: '2-digit',
+  second: '2-digit',
+  hour12: false,
+});
 
+function getKolkataNowMs(): number {
+  const parts = KOLKATA_FORMATTER.formatToParts(new Date());
   const lookup: Record<string, string> = {};
-  for (const part of formatted) {
+  for (const part of parts) {
     if (part.type !== 'literal') {
       lookup[part.type] = part.value;
     }
@@ -63,19 +64,24 @@ function computeRemaining(targetIsoKolkata: string): CountdownValues {
   };
 }
 
-export function useCountdown(targetIsoKolkata: string): CountdownValues {
+export function useCountdown(
+  targetIsoKolkata: string,
+  active = true
+): CountdownValues {
   const [countdown, setCountdown] = useState<CountdownValues>(() =>
     computeRemaining(targetIsoKolkata)
   );
 
   useEffect(() => {
+    if (!active) return;
+
     setCountdown(computeRemaining(targetIsoKolkata));
     const intervalId = window.setInterval(() => {
       setCountdown(computeRemaining(targetIsoKolkata));
     }, 1000);
 
     return () => window.clearInterval(intervalId);
-  }, [targetIsoKolkata]);
+  }, [targetIsoKolkata, active]);
 
   return countdown;
 }

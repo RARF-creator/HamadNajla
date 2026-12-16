@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 
 interface GoldMote {
   id: number;
@@ -20,8 +20,10 @@ export const ParticleEffects: React.FC<ParticleEffectsProps> = ({
   density = 'low',
   className = '',
 }) => {
+  const containerRef = useRef<HTMLDivElement | null>(null);
   const [isMobile, setIsMobile] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
+  const [isVisible, setIsVisible] = useState(false);
 
   useEffect(() => {
     const checkViewport = () => setIsMobile(window.innerWidth < 768);
@@ -39,8 +41,26 @@ export const ParticleEffects: React.FC<ParticleEffectsProps> = ({
     };
   }, []);
 
+  // Only run CSS mote animations while this section is within the viewport
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el || reducedMotion) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]) {
+          setIsVisible(entries[0].isIntersecting);
+        }
+      },
+      { rootMargin: '80px 0px' }
+    );
+
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [reducedMotion]);
+
   const particles = useMemo<GoldMote[]>(() => {
-    const baseCount = density === 'medium' ? 14 : 9;
+    const baseCount = density === 'medium' ? 12 : 8;
     const count = isMobile ? Math.ceil(baseCount * 0.55) : baseCount;
 
     return Array.from({ length: count }, (_, idx) => {
@@ -58,7 +78,7 @@ export const ParticleEffects: React.FC<ParticleEffectsProps> = ({
         duration: 11 + Math.round(pseudo(4) * 9),
         delay: -(pseudo(5) * 12),
         driftX: (pseudo(6) - 0.5) * 28,
-        opacity: 0.25 + pseudo(7) * 0.3,
+        opacity: 0.28 + pseudo(7) * 0.3,
       };
     });
   }, [density, isMobile]);
@@ -67,27 +87,10 @@ export const ParticleEffects: React.FC<ParticleEffectsProps> = ({
 
   return (
     <div
+      ref={containerRef}
       aria-hidden="true"
       className={`pointer-events-none absolute inset-0 overflow-hidden ${className}`}
     >
-      <style>{`
-        @keyframes goldMoteRise {
-          0% {
-            transform: translate3d(0, 20px, 0);
-            opacity: 0;
-          }
-          20% {
-            opacity: var(--p-opacity);
-          }
-          80% {
-            opacity: var(--p-opacity);
-          }
-          100% {
-            transform: translate3d(var(--p-drift), -95px, 0);
-            opacity: 0;
-          }
-        }
-      `}</style>
       {particles.map((p) => (
         <span
           key={p.id}
@@ -100,9 +103,10 @@ export const ParticleEffects: React.FC<ParticleEffectsProps> = ({
               '--p-opacity': p.opacity,
               '--p-drift': `${p.driftX}px`,
               animation: `goldMoteRise ${p.duration}s ease-in-out ${p.delay}s infinite`,
+              animationPlayState: isVisible ? 'running' : 'paused',
             } as React.CSSProperties
           }
-          className="absolute rounded-full bg-[#D6BD83] shadow-[0_0_5px_rgba(214,189,131,0.45)]"
+          className="absolute rounded-full bg-[#D6BD83]"
         />
       ))}
     </div>

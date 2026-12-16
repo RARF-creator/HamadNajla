@@ -77,7 +77,7 @@ export const weddingConfig: WeddingConfig = {
     dayOfWeek: 'Sunday',
     fullDate: '10 January 2027',
     hijriDate: "2nd Sha'ban, 1448",
-    inshaAllah: 'Insha Allah',
+    inshaAllah: 'In Sha Allah',
     targetIsoKolkata: '2027-01-10T00:00:00+05:30',
     timezone: 'Asia/Kolkata',
   },

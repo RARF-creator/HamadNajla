@@ -78,23 +78,26 @@ export const Envelope = forwardRef<EnvelopeHandles, EnvelopeProps>(
         <div
           ref={envelopeBodyRef}
           className="relative w-full aspect-[1.45/1] rounded-[3px]"
-          style={{ transformStyle: 'preserve-3d' }}
         >
-          {/* Back envelope body + drop shadow + inner liner (sibling to innerCard so fading it never fades innerCard) */}
+          {/* Back envelope body + soft shadow + inner liner (sibling to innerCard so fading it never fades innerCard) */}
           <div ref={backPocketRef} className="absolute inset-0" style={{ zIndex: 4 }}>
             <div
               aria-hidden="true"
-              className="absolute -bottom-7 left-1/2 -translate-x-1/2 w-[82%] h-10 rounded-full bg-[#46483F]/14 blur-xl pointer-events-none"
+              className="absolute -bottom-6 left-1/2 -translate-x-1/2 w-[82%] h-10 rounded-full pointer-events-none"
+              style={{
+                background:
+                  'radial-gradient(ellipse at center, rgba(70, 72, 63, 0.14) 0%, rgba(70, 72, 63, 0) 72%)',
+              }}
             />
-            <div className="absolute inset-0 rounded-[3px] bg-[#EFE8D7] border border-[#D6BD83]/60 shadow-[0_24px_60px_-20px_rgba(70,72,63,0.22)]" />
-            <div className="absolute inset-2 rounded-[2px] bg-[#FAF9F5] border border-[#D6BD83]/30" />
+            <div className="absolute inset-0 rounded-[3px] bg-[#EFE8D7] border border-[#D6BD83]/60 shadow-[0_18px_40px_-18px_rgba(70,72,63,0.2)]" />
+            <div className="absolute inset-2 rounded-[2px] bg-[#FAF9F5] border-x border-b border-[#D6BD83]/30" />
           </div>
 
-          {/* Invitation card inside pocket (independent opacity/transform from pocket layers) */}
+          {/* Invitation card inside pocket (flat GPU-composited transform layer) */}
           <div
             ref={innerCardRef}
             style={{ zIndex: 8 }}
-            className="absolute left-4 right-4 top-3 bottom-3 rounded-[2px] ivory-card-surface border border-[#D6BD83]/75 flex flex-col items-center justify-center px-4 text-center shadow-md"
+            className="absolute left-4 right-4 top-3 bottom-3 rounded-[2px] ivory-card-surface border border-[#D6BD83]/75 flex flex-col items-center justify-center px-4 text-center"
           >
             <div className="w-full h-full border border-[#D6BD83]/45 flex flex-col items-center justify-center p-3 sm:p-4">
               <div ref={innerCardTextRef} className="flex flex-col items-center">
@@ -154,42 +157,85 @@ export const Envelope = forwardRef<EnvelopeHandles, EnvelopeProps>(
             </svg>
             <div
               aria-hidden="true"
-              className="absolute inset-2.5 border border-[#D6BD83]/60 pointer-events-none rounded-[2px]"
+              className="absolute inset-2.5 border-x border-b border-[#D6BD83]/60 pointer-events-none rounded-b-[2px]"
             />
           </div>
 
-          {/* Top 3D Envelope Flap */}
+          {/* Top 3D Envelope Flap — True two-sided 3D fold around top hinge */}
           <div
             ref={flapRef}
             style={{ zIndex: 20 }}
             className="envelope-flap-3d absolute inset-x-0 top-0 h-[58%] pointer-events-none"
           >
-            <svg
-              viewBox="0 0 520 208"
-              className="w-full h-full drop-shadow-[0_10px_14px_rgba(70,72,63,0.12)]"
-              preserveAspectRatio="none"
+            {/* Outer front face of flap (visible from 0deg to 90deg) */}
+            <div
+              className="absolute inset-0"
+              style={{ backfaceVisibility: 'hidden' }}
             >
-              <defs>
-                <linearGradient id="flapPaperGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-                  <stop offset="0%" stopColor="#FAF9F5" />
-                  <stop offset="70%" stopColor="#F4EEDF" />
-                  <stop offset="100%" stopColor="#EAE0CA" />
-                </linearGradient>
-              </defs>
-              <path
-                d="M2,2 L518,2 L268,196 C263,200 257,200 252,196 Z"
-                fill="url(#flapPaperGrad)"
-                stroke="#D6BD83"
-                strokeWidth="1.2"
-              />
-              <path
-                d="M16,10 L504,10 L264,184 C261,186 259,186 256,184 Z"
-                fill="none"
-                stroke="#D6BD83"
-                strokeOpacity="0.48"
-                strokeWidth="0.9"
-              />
-            </svg>
+              <svg
+                viewBox="0 0 520 208"
+                className="w-full h-full"
+                preserveAspectRatio="none"
+              >
+                <defs>
+                  <linearGradient id="flapPaperGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stopColor="#FAF9F5" />
+                    <stop offset="70%" stopColor="#F4EEDF" />
+                    <stop offset="100%" stopColor="#EAE0CA" />
+                  </linearGradient>
+                </defs>
+                <path
+                  d="M0,0 L520,0 L268,196 C263,200 257,200 252,196 Z"
+                  fill="url(#flapPaperGrad)"
+                />
+                <path
+                  d="M2,1 L252,196 C257,200 263,200 268,196 L518,1"
+                  fill="none"
+                  stroke="#D6BD83"
+                  strokeWidth="1.2"
+                />
+                <path
+                  d="M14,6 L256,184 C259,186 261,186 264,184 L506,6"
+                  fill="none"
+                  stroke="#D6BD83"
+                  strokeOpacity="0.48"
+                  strokeWidth="0.9"
+                />
+              </svg>
+            </div>
+
+            {/* Inner liner face of flap (visible from 90deg to 176deg when folded open upward) */}
+            <div
+              className="absolute inset-0"
+              style={{
+                backfaceVisibility: 'hidden',
+                transform: 'rotateY(180deg)',
+              }}
+            >
+              <svg
+                viewBox="0 0 520 208"
+                className="w-full h-full"
+                preserveAspectRatio="none"
+              >
+                <defs>
+                  <linearGradient id="flapInnerGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stopColor="#F7F2E7" />
+                    <stop offset="100%" stopColor="#FDFBF7" />
+                  </linearGradient>
+                </defs>
+                <path
+                  d="M0,0 L520,0 L268,196 C263,200 257,200 252,196 Z"
+                  fill="url(#flapInnerGrad)"
+                />
+                <path
+                  d="M2,1 L252,196 C257,200 263,200 268,196 L518,1"
+                  fill="none"
+                  stroke="#D6BD83"
+                  strokeOpacity="0.65"
+                  strokeWidth="1.15"
+                />
+              </svg>
+            </div>
           </div>
 
           {/* Central Gold Wax Seal */}
@@ -200,7 +246,11 @@ export const Envelope = forwardRef<EnvelopeHandles, EnvelopeProps>(
           >
             <div
               ref={sealGlowRef}
-              className="absolute -inset-3 rounded-full bg-[#D6BD83]/45 blur-md opacity-0 pointer-events-none"
+              className="absolute -inset-4 rounded-full opacity-0 pointer-events-none"
+              style={{
+                background:
+                  'radial-gradient(circle, rgba(214, 189, 131, 0.55) 0%, rgba(214, 189, 131, 0) 70%)',
+              }}
             />
 
             <div

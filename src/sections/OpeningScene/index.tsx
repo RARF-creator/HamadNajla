@@ -25,9 +25,8 @@ export const OpeningScene: React.FC<OpeningSceneProps> = ({
 
   const onAnimationCompleteRef = useRef(onAnimationComplete);
   onAnimationCompleteRef.current = onAnimationComplete;
-  const hasRunMasterRef = useRef(false);
 
-  // Subtle initial entrance on page load using GSAP (runs once on mount; never reverts when opening begins)
+  // Stage 1: Subtle initial appearance on fresh load
   useEffect(() => {
     if (isRevealed) return;
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -37,17 +36,25 @@ export const OpeningScene: React.FC<OpeningSceneProps> = ({
       gsap.fromTo(
         introRef.current,
         { opacity: 0, y: 10 },
-        { opacity: 1, y: 0, duration: 0.85, delay: 0.12, ease: 'power2.out' }
+        { opacity: 1, y: 0, duration: 0.78, delay: 0.08, ease: 'power2.out', force3D: true }
       );
       gsap.fromTo(
         envelopeWrapRef.current,
-        { opacity: 0, y: 20, scale: 0.97 },
-        { opacity: 1, y: 0, scale: 1, duration: 0.9, delay: 0.25, ease: 'power3.out' }
+        { opacity: 0, y: 16, scale: 0.96 },
+        {
+          opacity: 1,
+          y: 0,
+          scale: 1,
+          duration: 0.88,
+          delay: 0.18,
+          ease: 'power3.out',
+          force3D: true,
+        }
       );
       gsap.fromTo(
         ctaRef.current,
         { opacity: 0, y: 12 },
-        { opacity: 1, y: 0, duration: 0.8, delay: 0.45, ease: 'power2.out' }
+        { opacity: 1, y: 0, duration: 0.75, delay: 0.36, ease: 'power2.out', force3D: true }
       );
     }, overlayRef);
 
@@ -55,10 +62,9 @@ export const OpeningScene: React.FC<OpeningSceneProps> = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Single master GSAP timeline coordinating Steps 1–4 seamlessly across foreground card + underlying CoupleSection
+  // Single master GSAP timeline coordinating all 4 stages into CoupleSection at 60fps
   useEffect(() => {
-    if (!isOpeningAnimation || hasRunMasterRef.current) return;
-    hasRunMasterRef.current = true;
+    if (!isOpeningAnimation) return;
 
     const handles = envelopeHandlesRef.current;
     const coupleContent = document.getElementById('couple-content');
@@ -70,17 +76,32 @@ export const OpeningScene: React.FC<OpeningSceneProps> = ({
     const q = gsap.utils.selector(coupleContent);
     const stageBismillah = q('[data-couple-stage="bismillah"]');
     const stageSubtitle = q('[data-couple-stage="subtitle"]');
-    const stageGroom = q('[data-couple-stage="groom"]');
+    const stageGroomLabel = q('[data-couple-stage="groom-label"]');
+    const stageGroomWords = q('[data-groom-word]');
     const stageDivider = q('[data-couple-stage="divider"]');
-    const stageBride = q('[data-couple-stage="bride"]');
+    const stageBrideLabel = q('[data-couple-stage="bride-label"]');
+    const stageBrideWords = q('[data-bride-word]');
     const stageMeta = q('[data-couple-stage="meta"]');
+
+    const allCoupleTargets = [
+      ...stageBismillah,
+      ...stageSubtitle,
+      ...stageGroomLabel,
+      ...stageGroomWords,
+      ...stageDivider,
+      ...stageBrideLabel,
+      ...stageBrideWords,
+      ...stageMeta,
+    ];
 
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reducedMotion) {
-      gsap.set(
-        [stageBismillah, stageSubtitle, stageGroom, stageDivider, stageBride, stageMeta],
-        { opacity: 1, y: 0, scale: 1, clearProps: 'filter,transform' }
-      );
+      gsap.set(allCoupleTargets, {
+        opacity: 1,
+        y: 0,
+        scale: 1,
+        clearProps: 'transform,willChange',
+      });
       if (overlayRef.current) {
         overlayRef.current.style.visibility = 'hidden';
         overlayRef.current.style.pointerEvents = 'none';
@@ -92,27 +113,65 @@ export const OpeningScene: React.FC<OpeningSceneProps> = ({
     // Kill any remaining entrance tweens so the master timeline has exclusive control
     gsap.killTweensOf([introRef.current, envelopeWrapRef.current, ctaRef.current]);
 
-    // Calculate responsive transform geometry relative to the actual viewport & card dimensions
+    // Calculate responsive geometry relative to actual viewport & element bounds
     const vw = window.innerWidth;
     const vh = window.innerHeight;
     const cardRect = handles.innerCard.getBoundingClientRect();
     const envRect = handles.envelopeBody.getBoundingClientRect();
 
-    const emergeY = -Math.min(118, Math.max(54, envRect.height * 0.33));
-    const pocketDropY = Math.min(84, Math.max(42, envRect.height * 0.2));
+    // Keep emerging card cleanly inside viewport even on compact mobile heights
+    const maxSafeEmerge = Math.max(48, cardRect.top - 36);
+    const emergeY = -Math.min(envRect.height * 0.52, maxSafeEmerge);
+    const pocketDropY = Math.min(82, Math.max(40, envRect.height * 0.22));
     const centerDeltaX = vw / 2 - (cardRect.left + cardRect.width / 2);
     const centerDeltaY = vh / 2 - (cardRect.top + cardRect.height / 2);
 
-    const rawCoverScale =
-      Math.max(vw / Math.max(1, cardRect.width), vh / Math.max(1, cardRect.height)) * 1.14;
-    const expandScale = Math.max(1.65, Math.min(4.1, rawCoverScale));
+    const isMobile = vw < 640;
+    const rawCoverScale = isMobile
+      ? (vw / Math.max(1, cardRect.width)) * 1.18
+      : Math.max(vw / Math.max(1, cardRect.width), vh / Math.max(1, cardRect.height)) * 1.08;
+    const expandScale = Math.max(1.65, Math.min(3.15, rawCoverScale));
+
+    const animatedNodes = [
+      introRef.current,
+      ctaRef.current,
+      handles.flap,
+      handles.sealLeft,
+      handles.sealRight,
+      handles.burst,
+      handles.backPocket,
+      handles.frontPocket,
+      handles.innerCard,
+      handles.innerCardText,
+      ...allCoupleTargets,
+    ];
 
     const ctx = gsap.context(() => {
+      gsap.set(animatedNodes, { willChange: 'transform, opacity' });
+
       const master = gsap.timeline({
+        defaults: { force3D: true },
         onComplete: () => {
+          gsap.set(allCoupleTargets, {
+            opacity: 1,
+            y: 0,
+            scale: 1,
+            clearProps: 'transform,willChange',
+          });
           gsap.set(
-            [stageBismillah, stageSubtitle, stageGroom, stageDivider, stageBride, stageMeta],
-            { opacity: 1, y: 0, scale: 1, clearProps: 'filter,transform' }
+            [
+              introRef.current,
+              ctaRef.current,
+              handles.flap,
+              handles.sealLeft,
+              handles.sealRight,
+              handles.burst,
+              handles.backPocket,
+              handles.frontPocket,
+              handles.innerCard,
+              handles.innerCardText,
+            ],
+            { clearProps: 'willChange' }
           );
           if (overlayRef.current) {
             overlayRef.current.style.visibility = 'hidden';
@@ -122,75 +181,72 @@ export const OpeningScene: React.FC<OpeningSceneProps> = ({
         },
       });
 
-      // STEP 1A (0.00s – 0.45s): Intro header & CTA recede gently; wax seal fractures
+      // STAGE 2 (0.00s – 0.50s): Button press feedback, header fade, wax seal highlight & dissolution
       master
+        .to(ctaRef.current, { scale: 0.96, duration: 0.1, ease: 'power2.out' }, 0)
+        .to(ctaRef.current, { opacity: 0, y: 8, duration: 0.32, ease: 'power2.out' }, 0.08)
         .to(
           introRef.current,
-          { opacity: 0, y: -12, duration: 0.42, ease: 'power2.out' },
-          0
-        )
-        .to(
-          ctaRef.current,
-          { opacity: 0, y: 10, duration: 0.36, ease: 'power2.out' },
-          0
+          { opacity: 0, y: -10, duration: 0.4, ease: 'power2.out' },
+          0.02
         )
         .to(
           handles.sealGlow,
-          { opacity: 0.9, scale: 1.35, duration: 0.22, ease: 'power2.out' },
+          { opacity: 0.9, scale: 1.3, duration: 0.2, ease: 'power2.out' },
           0
         )
-        .to(handles.seal, { scale: 1.06, duration: 0.2, ease: 'power2.out' }, 0)
+        .to(handles.seal, { scale: 1.06, duration: 0.18, ease: 'power2.out' }, 0)
         .to(
           handles.sealLeft,
-          { x: -18, y: -7, rotation: -18, opacity: 0, duration: 0.44, ease: 'power2.inOut' },
-          0.16
+          { x: -16, y: -6, rotation: -14, opacity: 0, duration: 0.42, ease: 'power2.inOut' },
+          0.14
         )
         .to(
           handles.sealRight,
-          { x: 18, y: 7, rotation: 18, opacity: 0, duration: 0.44, ease: 'power2.inOut' },
-          0.16
+          { x: 16, y: 6, rotation: 14, opacity: 0, duration: 0.42, ease: 'power2.inOut' },
+          0.14
         )
         .fromTo(
           handles.burst,
-          { scale: 0.45, opacity: 0.85 },
-          { scale: 2.25, opacity: 0, duration: 0.58, ease: 'power2.out' },
-          0.18
+          { scale: 0.45, opacity: 0.8 },
+          { scale: 2.15, opacity: 0, duration: 0.54, ease: 'power2.out' },
+          0.16
         )
         .to(
           handles.sealGlow,
-          { opacity: 0, duration: 0.28, ease: 'power2.out' },
-          0.3
+          { opacity: 0, duration: 0.26, ease: 'power2.out' },
+          0.26
         );
 
-      // STEP 1B (0.42s – 1.28s): 3D Envelope flap opens smoothly
+      // STAGE 3 (0.36s – 1.24s): True two-sided 3D flap rotates upward around top hinge & moves behind card
       master
         .to(
           handles.flap,
           {
-            rotateX: -176,
-            duration: 0.86,
-            ease: 'power3.inOut',
-            transformPerspective: 1500,
+            rotateX: 174,
+            duration: 0.88,
+            ease: 'power2.inOut',
+            transformPerspective: 1400,
           },
-          0.42
+          0.36
         )
-        .set(handles.flap, { zIndex: 5 }, 0.86);
+        .set(handles.flap, { zIndex: 5 }, 0.8);
 
-      // STEP 1C (0.94s – 1.72s): Invitation card emerges smoothly from pocket
+      // STAGE 4A (0.82s – 1.62s): Invitation card emerges smoothly upward from pocket
       master.to(
         handles.innerCard,
         {
           y: emergeY,
-          scale: 1.06,
-          duration: 0.78,
+          scale: 1.05,
+          duration: 0.8,
           ease: 'power3.out',
         },
-        0.94
+        0.82
       );
 
-      // STEP 2A (1.68s – 2.48s): Envelope pocket recedes smoothly while card glides to exact viewport center
+      // STAGE 4B (1.44s – 2.26s): Envelope pocket & open flap recede cleanly while card settles at center
       master
-        .set(handles.innerCard, { zIndex: 30 }, 1.66)
+        .set(handles.innerCard, { zIndex: 30 }, 1.42)
         .to(
           [handles.backPocket, handles.frontPocket, handles.flap],
           {
@@ -200,93 +256,91 @@ export const OpeningScene: React.FC<OpeningSceneProps> = ({
             duration: 0.78,
             ease: 'power2.inOut',
           },
-          1.68
+          1.44
         )
         .to(
           handles.innerCard,
           {
             x: centerDeltaX,
             y: centerDeltaY,
-            scale: 1.15,
-            duration: 0.8,
-            ease: 'power2.inOut',
+            scale: 1.14,
+            duration: 0.82,
+            ease: 'power3.out',
           },
-          1.68
+          1.44
         );
 
-      // STEP 2B (2.22s – 4.05s): Invitation expands seamlessly past viewport edges and blends into shared canvas
+      // STAGE 5 (2.18s – 3.92s): Invitation smoothly expands & dissolves into the shared background
       master
         .to(
           handles.innerCardText,
           {
             opacity: 0,
-            duration: 0.55,
+            duration: 0.52,
             ease: 'power2.out',
+          },
+          2.14
+        )
+        .to(
+          handles.innerCard,
+          {
+            scale: expandScale,
+            duration: 1.56,
+            ease: 'power2.inOut',
           },
           2.18
         )
         .to(
           handles.innerCard,
           {
-            scale: expandScale,
-            duration: 1.62,
-            ease: 'power2.inOut',
-          },
-          2.22
-        )
-        .to(
-          handles.innerCard,
-          {
             opacity: 0,
-            duration: 1.18,
+            duration: 1.12,
             ease: 'power1.inOut',
           },
-          2.85
+          2.78
         );
 
-      // STEP 3 (2.48s – 4.65s): CoupleSection underneath emerges in exact choreographed order while card expands
+      // STAGE 6 (2.36s – 4.42s): CoupleSection emerges in exact choreographed sequence behind expanding card
       master
         .to(
           stageBismillah,
-          { opacity: 1, y: 0, duration: 0.75, ease: 'power2.out' },
-          2.48
+          { opacity: 1, y: 0, duration: 0.72, ease: 'power2.out' },
+          2.36
         )
         .to(
           stageSubtitle,
-          { opacity: 1, y: 0, duration: 0.65, ease: 'power2.out' },
-          2.74
+          { opacity: 1, y: 0, duration: 0.62, ease: 'power2.out' },
+          2.6
         )
         .to(
-          stageGroom,
-          {
-            opacity: 1,
-            y: 0,
-            filter: 'blur(0px)',
-            duration: 0.85,
-            ease: 'power3.out',
-          },
-          2.96
+          stageGroomLabel,
+          { opacity: 1, y: 0, duration: 0.52, ease: 'power2.out' },
+          2.78
+        )
+        .to(
+          stageGroomWords,
+          { opacity: 1, y: 0, duration: 0.78, stagger: 0.1, ease: 'power3.out' },
+          2.84
         )
         .to(
           stageDivider,
-          { opacity: 1, scale: 1, duration: 0.65, ease: 'power2.out' },
-          3.26
+          { opacity: 1, scale: 1, duration: 0.62, ease: 'power2.out' },
+          3.12
         )
         .to(
-          stageBride,
-          {
-            opacity: 1,
-            y: 0,
-            filter: 'blur(0px)',
-            duration: 0.85,
-            ease: 'power3.out',
-          },
-          3.46
+          stageBrideLabel,
+          { opacity: 1, y: 0, duration: 0.52, ease: 'power2.out' },
+          3.28
+        )
+        .to(
+          stageBrideWords,
+          { opacity: 1, y: 0, duration: 0.78, stagger: 0.1, ease: 'power3.out' },
+          3.34
         )
         .to(
           stageMeta,
-          { opacity: 1, y: 0, duration: 0.78, ease: 'power2.out' },
-          3.86
+          { opacity: 1, y: 0, duration: 0.76, ease: 'power2.out' },
+          3.68
         );
     });
 

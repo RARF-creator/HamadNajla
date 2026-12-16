@@ -41,5 +41,21 @@
 .envelope-flap-3d {
   transform-style: preserve-3d;
   transform-origin: top center;
-  backface-visibility: hidden;
+}
+
+@keyframes goldMoteRise {
+  0% {
+    transform: translate3d(0, 20px, 0);
+    opacity: 0;
+  }
+  20% {
+    opacity: var(--p-opacity);
+  }
+  80% {
+    opacity: var(--p-opacity);
+  }
+  100% {
+    transform: translate3d(var(--p-drift), -95px, 0);
+    opacity: 0;
+  }
 }

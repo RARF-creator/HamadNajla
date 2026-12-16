@@ -12,7 +12,7 @@ export const ScrollProgress: React.FC<ScrollProgressProps> = ({
   visible,
   onScrollTop,
 }) => {
-  const { progress, isScrolled } = useScrollProgress();
+  const { progress, isScrolled } = useScrollProgress(visible);
 
   if (!visible) return null;
 

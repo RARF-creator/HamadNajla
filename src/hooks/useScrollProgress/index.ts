@@ -1,10 +1,15 @@
 import { useEffect, useState } from 'react';
 
-export function useScrollProgress(): { progress: number; isScrolled: boolean } {
+export function useScrollProgress(enabled = true): {
+  progress: number;
+  isScrolled: boolean;
+} {
   const [progress, setProgress] = useState(0);
   const [isScrolled, setIsScrolled] = useState(false);
 
   useEffect(() => {
+    if (!enabled) return;
+
     let rafId: number | null = null;
 
     const update = () => {
@@ -34,7 +39,7 @@ export function useScrollProgress(): { progress: number; isScrolled: boolean } {
       window.removeEventListener('scroll', handleScroll);
       window.removeEventListener('resize', handleScroll);
     };
-  }, []);
+  }, [enabled]);
 
   return { progress, isScrolled };
 }

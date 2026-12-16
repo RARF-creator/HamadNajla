@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useCountdown } from '../../hooks/useCountdown';
 
@@ -21,10 +21,10 @@ const RollingUnit: React.FC<RollingUnitProps> = ({ value, label, padLength = 2 }
         <AnimatePresence mode="popLayout" initial={false}>
           <motion.span
             key={formatted}
-            initial={{ y: 20, opacity: 0, filter: 'blur(2px)' }}
-            animate={{ y: 0, opacity: 1, filter: 'blur(0px)' }}
-            exit={{ y: -20, opacity: 0, filter: 'blur(2px)' }}
-            transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+            initial={{ y: 18, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            exit={{ y: -18, opacity: 0 }}
+            transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
             className="font-display text-4xl sm:text-5xl md:text-6xl font-medium text-[#46483F] tabular-nums tracking-tight"
           >
             {formatted}
@@ -39,11 +39,35 @@ const RollingUnit: React.FC<RollingUnitProps> = ({ value, label, padLength = 2 }
 };
 
 export const Countdown: React.FC<CountdownProps> = ({ targetIsoKolkata }) => {
-  const { days, hours, minutes, seconds, isPast } = useCountdown(targetIsoKolkata);
+  const timerRef = useRef<HTMLDivElement | null>(null);
+  const [inView, setInView] = useState(false);
+
+  // Only tick React/Framer Motion updates while the countdown section is near/in viewport
+  useEffect(() => {
+    const el = timerRef.current;
+    if (!el) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]) {
+          setInView(entries[0].isIntersecting);
+        }
+      },
+      { rootMargin: '120px 0px' }
+    );
+
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  const { days, hours, minutes, seconds, isPast } = useCountdown(
+    targetIsoKolkata,
+    inView
+  );
 
   if (isPast) {
     return (
-      <div className="py-4 text-center">
+      <div ref={timerRef} className="py-4 text-center">
         <p className="font-display italic text-xl sm:text-2xl text-[#69765F]">
           Alhamdulillah — The Blessed Day Has Arrived
         </p>
@@ -53,6 +77,7 @@ export const Countdown: React.FC<CountdownProps> = ({ targetIsoKolkata }) => {
 
   return (
     <div
+      ref={timerRef}
       role="timer"
       aria-live="off"
       aria-label="Countdown to Wedding Date"

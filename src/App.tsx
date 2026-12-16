@@ -25,6 +25,43 @@ export default function App() {
     targetVolume: weddingConfig.audio.defaultVolume,
   });
 
+  // Preload and decode static image assets & fonts silently before user starts transition
+  useEffect(() => {
+    const preloadAssets = () => {
+      if (document.fonts && typeof document.fonts.ready?.then === 'function') {
+        void document.fonts.ready;
+      }
+
+      const imagePaths = [
+        weddingConfig.venues.startingLocation.qrImagePath,
+        weddingConfig.venues.weddingVenue.qrImagePath,
+      ];
+
+      for (const path of imagePaths) {
+        const img = new Image();
+        img.src = path;
+        if (typeof img.decode === 'function') {
+          void img.decode().catch(() => {
+            // Ignore decode errors
+          });
+        }
+      }
+    };
+
+    const idleApi = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+
+    if (typeof idleApi.requestIdleCallback === 'function') {
+      const idleId = idleApi.requestIdleCallback(preloadAssets, { timeout: 1200 });
+      return () => idleApi.cancelIdleCallback?.(idleId);
+    }
+
+    const timerId = globalThis.setTimeout(preloadAssets, 150);
+    return () => globalThis.clearTimeout(timerId);
+  }, []);
+
   // Lock page scrolling cleanly ONLY while the envelope is closed/opening, unlock permanently once revealed
   useEffect(() => {
     if (isRevealed) {

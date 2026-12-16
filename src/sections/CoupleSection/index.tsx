@@ -37,17 +37,11 @@ export const CoupleSection: React.FC<CoupleSectionProps> = ({
     const ctx = gsap.context(() => {
       gsap.set('[data-couple-stage="bismillah"]', { opacity: 0, y: 12 });
       gsap.set('[data-couple-stage="subtitle"]', { opacity: 0, y: 10 });
-      gsap.set('[data-couple-stage="groom"]', {
-        opacity: 0,
-        y: 14,
-        filter: 'blur(3px)',
-      });
+      gsap.set('[data-couple-stage="groom-label"]', { opacity: 0, y: 8 });
+      gsap.set('[data-groom-word]', { opacity: 0, y: 16 });
       gsap.set('[data-couple-stage="divider"]', { opacity: 0, scale: 0.92 });
-      gsap.set('[data-couple-stage="bride"]', {
-        opacity: 0,
-        y: 14,
-        filter: 'blur(3px)',
-      });
+      gsap.set('[data-couple-stage="bride-label"]', { opacity: 0, y: 8 });
+      gsap.set('[data-bride-word]', { opacity: 0, y: 16 });
       gsap.set('[data-couple-stage="meta"]', { opacity: 0, y: 10 });
     }, sectionRef);
 
@@ -98,6 +92,9 @@ export const CoupleSection: React.FC<CoupleSectionProps> = ({
     return () => ctx.revert();
   }, [isRevealed]);
 
+  const groomWords = weddingConfig.couple.groom.split(' ');
+  const brideWords = weddingConfig.couple.bride.split(' ');
+
   return (
     <section
       id="couple"
@@ -147,14 +144,25 @@ export const CoupleSection: React.FC<CoupleSectionProps> = ({
 
         {/* The Groom */}
         <div ref={groomWrapRef} className="mb-5 sm:mb-6 min-w-0">
-          <div data-couple-stage="groom">
-            <p className="text-[11px] sm:text-xs tracking-[0.26em] uppercase text-[#7C8975] mb-2">
-              The Groom
-            </p>
-            <h1 className="font-calligraphy text-[clamp(2.3rem,8.5vw,5rem)] text-[#46483F] leading-[1.15] px-1">
-              {weddingConfig.couple.groom}
-            </h1>
-          </div>
+          <p
+            data-couple-stage="groom-label"
+            className="text-[11px] sm:text-xs tracking-[0.26em] uppercase text-[#7C8975] mb-2"
+          >
+            The Groom
+          </p>
+          <h1 className="font-calligraphy text-[clamp(2.3rem,8.5vw,5rem)] text-[#46483F] leading-[1.15] px-1">
+            <span className="inline-flex flex-wrap justify-center gap-x-[0.26em] max-w-full">
+              {groomWords.map((word, idx) => (
+                <span
+                  key={`${word}-${idx}`}
+                  data-groom-word=""
+                  className="inline-block whitespace-nowrap"
+                >
+                  {word}
+                </span>
+              ))}
+            </span>
+          </h1>
         </div>
 
         {/* Geometric gold divider + central ampersand */}
@@ -170,14 +178,25 @@ export const CoupleSection: React.FC<CoupleSectionProps> = ({
 
         {/* The Bride */}
         <div ref={brideWrapRef} className="mt-5 sm:mt-6 min-w-0">
-          <div data-couple-stage="bride">
-            <p className="text-[11px] sm:text-xs tracking-[0.26em] uppercase text-[#7C8975] mb-2">
-              The Bride
-            </p>
-            <h1 className="font-calligraphy text-[clamp(2.3rem,8.5vw,5rem)] text-[#46483F] leading-[1.15] px-1">
-              {weddingConfig.couple.bride}
-            </h1>
-          </div>
+          <p
+            data-couple-stage="bride-label"
+            className="text-[11px] sm:text-xs tracking-[0.26em] uppercase text-[#7C8975] mb-2"
+          >
+            The Bride
+          </p>
+          <h1 className="font-calligraphy text-[clamp(2.3rem,8.5vw,5rem)] text-[#46483F] leading-[1.15] px-1">
+            <span className="inline-flex flex-wrap justify-center gap-x-[0.26em] max-w-full">
+              {brideWords.map((word, idx) => (
+                <span
+                  key={`${word}-${idx}`}
+                  data-bride-word=""
+                  className="inline-block whitespace-nowrap"
+                >
+                  {word}
+                </span>
+              ))}
+            </span>
+          </h1>
         </div>
 
         {/* Date metadata & Read Invitation button */}
