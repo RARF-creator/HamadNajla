@@ -1,0 +1,109 @@
+:root {
+  --bg-ivory: #faf9f5;
+  --bg-warm-ivory: #f5f0e5;
+  --champagne-gold: #d6bd83;
+  --muted-gold: #b99b5d;
+  --sage-green: #7c8975;
+  --olive-green: #69765f;
+  --ink-dark: #46483f;
+  --soft-white: #ffffff;
+}
+
+html {
+  scroll-behavior: auto;
+  background-color: var(--bg-ivory);
+  color: var(--ink-dark);
+  overflow-x: clip;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+body {
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  background-color: var(--bg-ivory);
+  color: var(--ink-dark);
+  overflow-x: clip;
+  line-height: 1.65;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+* {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar,
+*::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+.font-display {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+}
+
+.font-serif-secondary {
+  font-family: 'Playfair Display', Georgia, serif;
+}
+
+.font-calligraphy {
+  font-family: 'Great Vibes', 'Cormorant Garamond', cursive;
+}
+
+.font-body {
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+.font-arabic {
+  font-family: 'Amiri', 'Cormorant Garamond', serif;
+}
+
+/* Subtle archival cotton paper grain overlay */
+.paper-grain {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='paperNoise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23paperNoise)' opacity='0.038'/%3E%3C/svg%3E");
+}
+
+.ivory-card-surface {
+  background: linear-gradient(155deg, #ffffff 0%, #faf9f5 48%, #f5f0e5 100%);
+  box-shadow:
+    0 24px 60px -22px rgba(70, 72, 63, 0.14),
+    0 6px 18px -6px rgba(185, 155, 93, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+.gold-hairline {
+  border-color: rgba(214, 189, 131, 0.55);
+}
+
+.text-balance {
+  text-wrap: balance;
+}
+
+@media (pointer: fine) {
+  body.custom-cursor-active,
+  body.custom-cursor-active a,
+  body.custom-cursor-active button,
+  body.custom-cursor-active [role='button'] {
+    cursor: none;
+  }
+}
+
+/* Accessible focus rings */
+:focus-visible {
+  outline: 2px solid #b99b5d;
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

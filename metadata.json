@@ -1,0 +1,8 @@
+{
+  "name": "The Wedding of Mohamed Hamad & Fathima Najla",
+  "description": "A cinematic digital wedding invitation from Fahad Malik for the Nikah ceremony of Mohamed Hamad & Fathima Najla on Sunday, 10 January 2027 in Colachel.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

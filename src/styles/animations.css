@@ -1,0 +1,45 @@
+@keyframes floatIdle {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -8px, 0);
+  }
+}
+
+@keyframes lightSweep {
+  0% {
+    transform: translateX(-140%) skewX(-18deg);
+    opacity: 0;
+  }
+  30% {
+    opacity: 0.35;
+  }
+  70% {
+    opacity: 0.35;
+  }
+  100% {
+    transform: translateX(220%) skewX(-18deg);
+    opacity: 0;
+  }
+}
+
+.animate-float-idle {
+  animation: floatIdle 5.5s ease-in-out infinite;
+}
+
+.animate-light-sweep {
+  animation: lightSweep 6.5s ease-in-out infinite;
+}
+
+/* 3D Envelope Perspective Helpers */
+.envelope-stage {
+  perspective: 1600px;
+}
+
+.envelope-flap-3d {
+  transform-style: preserve-3d;
+  transform-origin: top center;
+  backface-visibility: hidden;
+}
